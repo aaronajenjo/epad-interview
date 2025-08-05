@@ -18,22 +18,42 @@ export interface AnalyzeCandidatePersonaOutput {
 export const PREDEFINED_QUESTIONS = [
     {
       id: 'disc-q1',
-      question: '¿Cómo describes tu ritmo de trabajo habitual? ¿Rápido y decidido, o más metódico y cauteloso?',
+      question: 'Cuéntame una ocasión en la que tuviste que tomar una decisión difícil en poco tiempo. ¿Qué hiciste?',
       answer: '',
     },
     {
       id: 'disc-q2',
-      question: 'Ante un conflicto con un compañero, ¿cómo reaccionas? ¿Prefieres abordarlo directamente o buscas la armonía y el consenso?',
+      question: '¿Cómo te aseguras de no parecer autoritario/a cuando necesitas imponer tu punto de vista?',
       answer: '',
     },
     {
       id: 'disc-q3',
-      question: '¿Qué es más importante para ti en un proyecto: la eficiencia y los resultados, o la colaboración y el buen ambiente de equipo?',
+      question: 'Háblame de una ocasión en la que tu actitud positiva motivó a tus compañeros.',
       answer: '',
     },
     {
       id: 'disc-q4',
-      question: '¿Cómo te sientes ante los cambios inesperados en tus tareas? ¿Te adaptas con facilidad o prefieres tener un plan estable y predecible?',
+      question: '¿Cómo priorizas cuando tienes muchas ideas y poco tiempo?',
+      answer: '',
+    },
+    {
+      id: 'disc-q5',
+      question: 'Cuéntame de una situación en la que tu paciencia ayudó a resolver un conflicto.',
+      answer: '',
+    },
+    {
+      id: 'disc-q6',
+      question: '¿Has evitado alguna vez decir algo por no generar conflicto? ¿Qué pasó?',
+      answer: '',
+    },
+    {
+      id: 'disc-q7',
+      question: '¿Crees que la calidad está por encima de la velocidad? ¿Por qué?',
+      answer: '',
+    },
+    {
+      id: 'disc-q8',
+      question: '¿Te ha pasado que por buscar la perfección has retrasado una entrega? ¿Qué aprendiste?',
       answer: '',
     },
     {
@@ -57,3 +77,4 @@ export const PREDEFINED_QUESTIONS = [
       answer: '',
     },
   ];
+
