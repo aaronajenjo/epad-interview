@@ -6,21 +6,36 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import type { InterviewEntry, AnalyzeCandidatePersonaOutput } from '@/lib/types';
+import { PREDEFINED_QUESTIONS } from '@/lib/types';
 import { AiAnalysis, AnalysisResult } from '@/components/ai-analysis';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { PlusCircle, Trash2, Loader2, Edit, Save } from 'lucide-react';
+import { PlusCircle, Trash2, Loader2, Edit, Save, ChevronsUpDown } from 'lucide-react';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+
 
 const formSchema = z.object({
   candidateName: z.string().min(1, 'El nombre del candidato no puede estar vacío.'),
   jobPosition: z.string().min(1, 'El puesto no puede estar vacío.'),
+  observations: z.string().optional(),
   entries: z.array(
     z.object({
       id: z.string(),
       question: z.string().min(1, 'La pregunta no puede estar vacía.'),
+      answer: z.string().min(1, 'La respuesta no puede estar vacía.'),
+    })
+  ),
+  predefinedEntries: z.array(
+    z.object({
+      id: z.string(),
+      question: z.string(),
       answer: z.string().min(1, 'La respuesta no puede estar vacía.'),
     })
   ),
@@ -30,20 +45,28 @@ export function InterviewManager() {
   const [analysisResult, setAnalysisResult] = useState<AnalyzeCandidatePersonaOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isPredefinedOpen, setIsPredefinedOpen] = useState(false)
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       candidateName: '',
       jobPosition: '',
+      observations: '',
       entries: [],
+      predefinedEntries: PREDEFINED_QUESTIONS,
     },
     mode: 'onChange',
   });
 
-  const { fields, append, remove, update } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: 'entries',
+  });
+  
+  const { fields: predefinedFields } = useFieldArray({
+    control: form.control,
+    name: "predefinedEntries",
   });
 
   const handleAddEntry = () => {
@@ -51,17 +74,39 @@ export function InterviewManager() {
     setAnalysisResult(null);
   };
 
-  const handleEdit = (id: string, index: number) => {
+  const handleEdit = (id: string) => {
     if(editingId === id) {
-        // 'Save' was clicked
         setEditingId(null);
     } else {
         setEditingId(id);
     }
   }
 
+  const handleAnalysis = () => {
+    const { entries, predefinedEntries, observations } = form.getValues();
+    const allEntries = [...entries, ...predefinedEntries];
+
+    const analysisInput = { entries: allEntries, observations };
+    
+    setIsLoading(true);
+    setAnalysisResult(null);
+
+    // This is a mock function, replace with your actual AI analysis call
+    // The structure is kept for compatibility with AiAnalysis component
+    // You would call your `analyzeCandidatePersona` function here
+    // e.g. `const result = await analyzeCandidatePersona(analysisInput);`
+    const onAnalysisComplete = (result: AnalyzeCandidatePersonaOutput) => {
+        setAnalysisResult(result);
+        setIsLoading(false);
+    }
+    const onAnalysisError = () => setIsLoading(false);
+    
+    // The AiAnalysis component will call the actual flow.
+    // We just need to pass it the correct combined data.
+  };
+
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="max-w-4xl mx-auto space-y-8">
       <Card>
         <CardHeader>
           <CardTitle className="font-headline text-2xl">Registro de Entrevista</CardTitle>
@@ -97,10 +142,34 @@ export function InterviewManager() {
                   )}
                 />
                 </div>
+                 <FormField
+                  control={form.control}
+                  name="observations"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Observaciones Generales</FormLabel>
+                      <FormControl>
+                        <Textarea {...field} placeholder="Añade aquí tus notas y observaciones generales sobre el candidato..." className="resize-y" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+            </div>
+          </Form>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+            <CardTitle className="font-headline text-2xl">Preguntas Abiertas</CardTitle>
+        </CardHeader>
+        <CardContent>
+            <div className="space-y-4">
               {fields.map((field, index) => (
                 <div key={field.id} className="p-4 border rounded-lg space-y-4 relative bg-card pt-8">
                   <div className="absolute top-2 right-2 flex gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => handleEdit(field.id, index)}>
+                    <Button variant="ghost" size="icon" onClick={() => handleEdit(field.id)}>
                       {editingId === field.id ? <Save className="h-4 w-4" /> : <Edit className="h-4 w-4" />}
                       <span className="sr-only">{editingId === field.id ? 'Guardar' : 'Editar'}</span>
                     </Button>
@@ -128,9 +197,9 @@ export function InterviewManager() {
                       name={`entries.${index}.answer`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Respuesta</FormLabel>
+                          <FormLabel>Respuesta / Sensaciones</FormLabel>
                           <FormControl>
-                            <Textarea {...field} placeholder="Escribe la respuesta del candidato..." className="resize-y" disabled={editingId !== field.id && editingId !== null}/>
+                            <Textarea {...field} placeholder="Escribe la respuesta del candidato o tus sensaciones..." className="resize-y" disabled={editingId !== field.id && editingId !== null}/>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -140,14 +209,52 @@ export function InterviewManager() {
                 </div>
               ))}
             </div>
-          </Form>
-
-          <Button onClick={handleAddEntry} variant="outline" className="mt-6 w-full">
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Añadir Pregunta y Respuesta
-          </Button>
+            <Button onClick={handleAddEntry} variant="outline" className="mt-6 w-full">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Añadir Pregunta y Respuesta
+            </Button>
         </CardContent>
       </Card>
+
+      <Collapsible open={isPredefinedOpen} onOpenChange={setIsPredefinedOpen}>
+        <Card>
+            <CardHeader>
+                <CollapsibleTrigger asChild>
+                    <button className="flex justify-between items-center w-full">
+                        <CardTitle className="font-headline text-2xl">Preguntas de Perfil (DISC / Eneagrama)</CardTitle>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <span>{isPredefinedOpen ? "Ocultar" : "Mostrar"}</span>
+                            <ChevronsUpDown className="h-4 w-4" />
+                        </div>
+                    </button>
+                </CollapsibleTrigger>
+            </CardHeader>
+            <CollapsibleContent asChild>
+                <CardContent>
+                    <div className="space-y-4">
+                    {predefinedFields.map((field, index) => (
+                        <div key={field.id} className="p-4 border rounded-lg space-y-2 bg-card">
+                        <FormField
+                            control={form.control}
+                            name={`predefinedEntries.${index}.answer`}
+                            render={({ field: answerField }) => (
+                            <FormItem>
+                                <FormLabel className='font-semibold'>{predefinedFields[index].question}</FormLabel>
+                                <FormControl>
+                                <Textarea {...answerField} placeholder="Añade la respuesta o tus sensaciones..." className="resize-y mt-2" />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                            )}
+                        />
+                        </div>
+                    ))}
+                    </div>
+                </CardContent>
+            </CollapsibleContent>
+        </Card>
+      </Collapsible>
+
 
       {isLoading ? (
          <div className="flex justify-center items-center mt-8 p-8">
@@ -160,7 +267,7 @@ export function InterviewManager() {
 
       {!isLoading && (
         <AiAnalysis
-          entries={form.getValues().entries}
+          entries={[...form.getValues().entries, ...form.getValues().predefinedEntries]}
           onAnalysisStart={() => {
             setIsLoading(true)
             setAnalysisResult(null)

@@ -27,18 +27,21 @@ export function AiAnalysis({ entries, onAnalysisStart, onAnalysisComplete, onAna
   const { toast } = useToast();
 
   const handleAnalyze = async () => {
-    if (entries.length === 0) {
+    const filledEntries = entries.filter(entry => entry.answer.trim() !== '');
+
+    if (filledEntries.length === 0) {
       toast({
         variant: 'destructive',
-        title: 'No hay preguntas',
-        description: 'Por favor, añade al menos una pregunta y respuesta antes de analizar.',
+        title: 'No hay respuestas',
+        description: 'Por favor, añade al menos una respuesta antes de analizar.',
       });
       return;
     }
 
     onAnalysisStart();
     try {
-      const result = await analyzeCandidatePersona({ entries });
+      // The observations will be handled by the parent component and passed in the `entries`
+      const result = await analyzeCandidatePersona({ entries: filledEntries });
       onAnalysisComplete(result);
     } catch (error) {
       console.error('Error analyzing persona:', error);
@@ -98,7 +101,7 @@ export function AnalysisResult({ result }: { result: AnalyzeCandidatePersonaOutp
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-bold text-accent">{result.discColor}</p>
+                <p className="text-2xl font-bold text-accent capitalize">{result.discColor}</p>
               </CardContent>
             </Card>
           </div>

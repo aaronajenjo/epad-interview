@@ -19,6 +19,7 @@ const AnalyzeCandidatePersonaInputSchema = z.object({
     question: z.string(),
     answer: z.string(),
   })).describe('A list of question and answer pairs from the interview.'),
+  observations: z.string().optional().describe('General observations about the candidate.'),
 });
 export type AnalyzeCandidatePersonaInput = z.infer<typeof AnalyzeCandidatePersonaInputSchema>;
 
@@ -40,7 +41,7 @@ const prompt = ai.definePrompt({
   output: {schema: AnalyzeCandidatePersonaOutputSchema},
   prompt: `You are an expert HR analyst specializing in understanding candidate personas based on interview transcripts.
 
-You will analyze the provided list of interview questions and answers to determine the candidate's Enneagram type, DISC color, and overall personality traits. The 'answer' field may contain the candidate's literal words or the interviewer's impressions of the response.
+You will analyze the provided list of interview questions and answers, as well as general observations, to determine the candidate's Enneagram type, DISC color, and overall personality traits. The 'answer' field may contain the candidate's literal words or the interviewer's impressions of the response.
 
 Based on your analysis, you will provide a summary of the candidate's persona, including their strengths, weaknesses, communication style, and potential fit within a team and company culture.
 
@@ -49,6 +50,11 @@ Interview Q&A:
   Question: {{{this.question}}}
   Answer: {{{this.answer}}}
 {{/each}}
+
+{{#if observations}}
+General Observations:
+{{{observations}}}
+{{/if}}
 
 Output:
 - Summary: A detailed summary of the candidate's persona.
