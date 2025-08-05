@@ -36,6 +36,26 @@ export const SHORT_FORM_QUESTIONS = [
       question: '¿Cómo manejas tus emociones en el trabajo? ¿Tiendes a mantenerlas bajo control y ser objetivo, o eres expresivo y buscas validación emocional?',
       answer: '',
     },
+    {
+      id: 'short-q5',
+      question: 'Ante un nuevo proyecto, ¿prefieres tener un plan detallado antes de empezar (Azul) o lanzarte a la acción y ajustar sobre la marcha (Rojo)?',
+      answer: '',
+    },
+    {
+      id: 'short-q6',
+      question: 'En un equipo, ¿disfrutas más convenciendo a los demás y generando entusiasmo (Amarillo) o asegurándote de que todos se sientan cómodos y en armonía (Verde)?',
+      answer: '',
+    },
+    {
+      id: 'short-q7',
+      question: '¿Qué es peor para ti: cometer un error por no haberlo revisado todo (Eneagrama 1) o perder una oportunidad por no haber actuado con rapidez (Eneagrama 7)?',
+      answer: '',
+    },
+    {
+      id: 'short-q8',
+      question: 'Cuando te enfrentas a un conflicto, ¿tiendes a abordarlo directamente para resolverlo (Eneagrama 8) o prefieres evitar la confrontación para mantener la paz (Eneagrama 9)?',
+      answer: '',
+    },
 ];
 
 export const LONG_FORM_QUESTIONS = [

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -42,7 +42,7 @@ const formSchema = z.object({
   ),
 });
 
-type FormType = 'short' | 'long';
+type FormType = 'long' | 'short';
 
 export function InterviewManager() {
   const [analysisResult, setAnalysisResult] = useState<AnalyzeCandidatePersonaOutput | null>(null);
@@ -59,11 +59,15 @@ export function InterviewManager() {
       jobPosition: '',
       observations: '',
       entries: [],
-      predefinedEntries: formType === 'long' ? LONG_FORM_QUESTIONS : SHORT_FORM_QUESTIONS,
+      predefinedEntries: LONG_FORM_QUESTIONS,
     },
     mode: 'onChange',
   });
   
+  useEffect(() => {
+    handleTabChange(formType);
+  }, []);
+
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: 'entries',
@@ -90,11 +94,10 @@ export function InterviewManager() {
   const handleTabChange = (value: string) => {
     const newFormType = value as FormType;
     setFormType(newFormType);
-    if (newFormType === 'long') {
-        replacePredefined(LONG_FORM_QUESTIONS);
-    } else {
-        replacePredefined(SHORT_FORM_QUESTIONS);
-    }
+    form.reset({
+        ...form.getValues(),
+        predefinedEntries: newFormType === 'long' ? LONG_FORM_QUESTIONS : SHORT_FORM_QUESTIONS,
+    });
   }
 
   return (
@@ -158,68 +161,72 @@ export function InterviewManager() {
               </CardContent>
             </Card>
             
-            <Card>
-              <CardHeader>
-                  <CardTitle className="font-headline text-2xl">Preguntas Abiertas</CardTitle>
-              </CardHeader>
-              <CardContent>
-                  <div className="space-y-4">
-                    {fields.map((field, index) => (
-                      <div key={field.id} className="p-4 border rounded-lg space-y-4 relative bg-card pt-8">
-                        <div className="absolute top-2 right-2 flex gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => handleEdit(field.id)} type="button">
-                            {editingId === field.id ? <Save className="h-4 w-4" /> : <Edit className="h-4 w-4" />}
-                            <span className="sr-only">{editingId === field.id ? 'Guardar' : 'Editar'}</span>
-                          </Button>
-                          <Button variant="ghost" size="icon" onClick={() => remove(index)} type="button" className="text-destructive hover:text-destructive">
-                            <Trash2 className="h-4 w-4" />
-                            <span className="sr-only">Eliminar</span>
-                          </Button>
+            <TabsContent value="long">
+              <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline text-2xl">Preguntas Abiertas</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                      {fields.map((field, index) => (
+                        <div key={field.id} className="p-4 border rounded-lg space-y-4 relative bg-card pt-8">
+                          <div className="absolute top-2 right-2 flex gap-2">
+                            <Button variant="ghost" size="icon" onClick={() => handleEdit(field.id)} type="button">
+                              {editingId === field.id ? <Save className="h-4 w-4" /> : <Edit className="h-4 w-4" />}
+                              <span className="sr-only">{editingId === field.id ? 'Guardar' : 'Editar'}</span>
+                            </Button>
+                            <Button variant="ghost" size="icon" onClick={() => remove(index)} type="button" className="text-destructive hover:text-destructive">
+                              <Trash2 className="h-4 w-4" />
+                              <span className="sr-only">Eliminar</span>
+                            </Button>
+                          </div>
+                          <div className="space-y-2">
+                            <FormField
+                              control={form.control}
+                              name={`entries.${index}.question`}
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Pregunta</FormLabel>
+                                  <FormControl>
+                                    <Input {...field} placeholder="Escribe la pregunta..." disabled={editingId !== field.id && editingId !== null} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name={`entries.${index}.answer`}
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Respuesta / Sensaciones</FormLabel>
+                                  <FormControl>
+                                    <Textarea {...field} placeholder="Escribe la respuesta del candidato o tus sensaciones..." className="resize-y" disabled={editingId !== field.id && editingId !== null}/>
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
                         </div>
-                        <div className="space-y-2">
-                           <FormField
-                            control={form.control}
-                            name={`entries.${index}.question`}
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Pregunta</FormLabel>
-                                <FormControl>
-                                  <Input {...field} placeholder="Escribe la pregunta..." disabled={editingId !== field.id && editingId !== null} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                           <FormField
-                            control={form.control}
-                            name={`entries.${index}.answer`}
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Respuesta / Sensaciones</FormLabel>
-                                <FormControl>
-                                  <Textarea {...field} placeholder="Escribe la respuesta del candidato o tus sensaciones..." className="resize-y" disabled={editingId !== field.id && editingId !== null}/>
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <Button type="button" onClick={handleAddEntry} variant="outline" className="mt-6 w-full">
-                      <PlusCircle className="mr-2 h-4 w-4" />
-                      Añadir Pregunta y Respuesta
-                  </Button>
-              </CardContent>
-            </Card>
+                      ))}
+                    </div>
+                    <Button type="button" onClick={handleAddEntry} variant="outline" className="mt-6 w-full">
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Añadir Pregunta y Respuesta
+                    </Button>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
             <Collapsible open={isPredefinedOpen} onOpenChange={setIsPredefinedOpen}>
               <Card>
                   <CardHeader>
                       <CollapsibleTrigger asChild>
                           <button type="button" className="flex justify-between items-center w-full">
-                              <CardTitle className="font-headline text-2xl">Preguntas de Perfil (DISC / Eneagrama)</CardTitle>
+                              <CardTitle className="font-headline text-2xl">
+                                {formType === 'long' ? 'Preguntas de Perfil (DISC / Eneagrama)' : 'Preguntas de Perfil'}
+                              </CardTitle>
                               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                   <span>{isPredefinedOpen ? "Ocultar" : "Mostrar"}</span>
                                   <ChevronsUpDown className="h-4 w-4" />
