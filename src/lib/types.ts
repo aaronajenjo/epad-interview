@@ -38,22 +38,22 @@ export const SHORT_FORM_QUESTIONS = [
     },
     {
       id: 'short-q5',
-      question: 'Ante un nuevo proyecto, ¿prefieres tener un plan detallado antes de empezar (Azul) o lanzarte a la acción y ajustar sobre la marcha (Rojo)?',
+      question: 'Ante un nuevo proyecto, ¿prefieres tener un plan detallado antes de empezar o lanzarte a la acción y ajustar sobre la marcha?',
       answer: '',
     },
     {
       id: 'short-q6',
-      question: 'En un equipo, ¿disfrutas más convenciendo a los demás y generando entusiasmo (Amarillo) o asegurándote de que todos se sientan cómodos y en armonía (Verde)?',
+      question: 'En un equipo, ¿disfrutas más convenciendo a los demás y generando entusiasmo o asegurándote de que todos se sientan cómodos y en armonía?',
       answer: '',
     },
     {
       id: 'short-q7',
-      question: '¿Qué es peor para ti: cometer un error por no haberlo revisado todo (Eneagrama 1) o perder una oportunidad por no haber actuado con rapidez (Eneagrama 7)?',
+      question: '¿Qué es peor para ti: cometer un error por no haberlo revisado todo o perder una oportunidad por no haber actuado con rapidez?',
       answer: '',
     },
     {
       id: 'short-q8',
-      question: 'Cuando te enfrentas a un conflicto, ¿tiendes a abordarlo directamente para resolverlo (Eneagrama 8) o prefieres evitar la confrontación para mantener la paz (Eneagrama 9)?',
+      question: 'Cuando te enfrentas a un conflicto, ¿tiendes a abordarlo directamente para resolverlo o prefieres evitar la confrontación para mantener la paz?',
       answer: '',
     },
 ];
