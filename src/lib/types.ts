@@ -59,7 +59,6 @@ export const SHORT_FORM_QUESTIONS = [
 ];
 
 export const LONG_FORM_QUESTIONS = [
-    // DISC Rojo
     {
       id: 'disc-r1',
       question: 'Cuéntame una ocasión en la que tuviste que tomar una decisión difícil en poco tiempo. ¿Qué hiciste?',
