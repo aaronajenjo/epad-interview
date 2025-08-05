@@ -40,7 +40,7 @@ const prompt = ai.definePrompt({
   output: {schema: AnalyzeCandidatePersonaOutputSchema},
   prompt: `You are an expert HR analyst specializing in understanding candidate personas based on interview transcripts.
 
-You will analyze the provided list of interview questions and answers to determine the candidate's Enneagram type, DISC color, and overall personality traits.
+You will analyze the provided list of interview questions and answers to determine the candidate's Enneagram type, DISC color, and overall personality traits. The 'answer' field may contain the candidate's literal words or the interviewer's impressions of the response.
 
 Based on your analysis, you will provide a summary of the candidate's persona, including their strengths, weaknesses, communication style, and potential fit within a team and company culture.
 
