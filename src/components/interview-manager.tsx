@@ -147,11 +147,11 @@ export function InterviewManager() {
                     {fields.map((field, index) => (
                       <div key={field.id} className="p-4 border rounded-lg space-y-4 relative bg-card pt-8">
                         <div className="absolute top-2 right-2 flex gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => handleEdit(field.id)}>
+                          <Button variant="ghost" size="icon" onClick={() => handleEdit(field.id)} type="button">
                             {editingId === field.id ? <Save className="h-4 w-4" /> : <Edit className="h-4 w-4" />}
                             <span className="sr-only">{editingId === field.id ? 'Guardar' : 'Editar'}</span>
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => remove(index)} className="text-destructive hover:text-destructive">
+                          <Button variant="ghost" size="icon" onClick={() => remove(index)} type="button" className="text-destructive hover:text-destructive">
                             <Trash2 className="h-4 w-4" />
                             <span className="sr-only">Eliminar</span>
                           </Button>
@@ -187,7 +187,7 @@ export function InterviewManager() {
                       </div>
                     ))}
                   </div>
-                  <Button onClick={handleAddEntry} variant="outline" className="mt-6 w-full">
+                  <Button type="button" onClick={handleAddEntry} variant="outline" className="mt-6 w-full">
                       <PlusCircle className="mr-2 h-4 w-4" />
                       Añadir Pregunta y Respuesta
                   </Button>
