@@ -25,7 +25,7 @@ export type AnalyzeCandidatePersonaInput = z.infer<typeof AnalyzeCandidatePerson
 const AnalyzeCandidatePersonaOutputSchema = z.object({
   summary: z.string().describe('A summary of the candidate persona.'),
   enneagramType: z.string().describe('The Enneagram type of the candidate.'),
-  discColor: z.string().describe('The DISC color of the candidate.'),
+  discColor: z.string().describe('The DISC color of the candidate (must be one of: rojo, azul, verde, amarillo).'),
 });
 export type AnalyzeCandidatePersonaOutput = z.infer<typeof AnalyzeCandidatePersonaOutputSchema>;
 
@@ -53,7 +53,7 @@ Interview Q&A:
 Output:
 - Summary: A detailed summary of the candidate's persona.
 - Enneagram Type: The candidate's likely Enneagram type.
-- DISC Color: The candidate's DISC color.`, 
+- DISC Color: The candidate's DISC color (must be one of: rojo, azul, verde, amarillo).`, 
 });
 
 const analyzeCandidatePersonaFlow = ai.defineFlow(
