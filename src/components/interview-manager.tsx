@@ -102,11 +102,6 @@ export function InterviewManager() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
-      <Tabs value={formType} onValueChange={handleTabChange} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="long">Formulario Extenso</TabsTrigger>
-            <TabsTrigger value="short">Formulario Corto</TabsTrigger>
-        </TabsList>
       <Form {...form}>
         <form>
           <div className="space-y-8 mt-8">
@@ -217,8 +212,14 @@ export function InterviewManager() {
               </CardContent>
             </Card>
 
-            <TabsContent value="long"></TabsContent>
-            <TabsContent value="short"></TabsContent>
+            <Tabs value={formType} onValueChange={handleTabChange} className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="long">Formulario Extenso</TabsTrigger>
+                    <TabsTrigger value="short">Formulario Corto</TabsTrigger>
+                </TabsList>
+                <TabsContent value="long"></TabsContent>
+                <TabsContent value="short"></TabsContent>
+            </Tabs>
 
             <Collapsible open={isPredefinedOpen} onOpenChange={setIsPredefinedOpen}>
               <Card>
@@ -226,7 +227,7 @@ export function InterviewManager() {
                       <CollapsibleTrigger asChild>
                           <button type="button" className="flex justify-between items-center w-full">
                               <CardTitle className="font-headline text-2xl">
-                                {formType === 'long' ? 'Preguntas de Perfil' : 'Preguntas de Perfil'}
+                                Preguntas de Perfil (Eneagrama / DISC)
                               </CardTitle>
                               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                   <span>{isPredefinedOpen ? "Ocultar" : "Mostrar"}</span>
@@ -263,7 +264,6 @@ export function InterviewManager() {
           </div>
         </form>
       </Form>
-      </Tabs>
 
 
       {isLoading ? (
