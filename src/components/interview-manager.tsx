@@ -98,7 +98,17 @@ export function InterviewManager() {
                 />
                 </div>
               {fields.map((field, index) => (
-                <div key={field.id} className="p-4 border rounded-lg space-y-4 relative bg-card">
+                <div key={field.id} className="p-4 border rounded-lg space-y-4 relative bg-card pt-8">
+                  <div className="absolute top-2 right-2 flex gap-2">
+                    <Button variant="ghost" size="icon" onClick={() => handleEdit(field.id, index)}>
+                      {editingId === field.id ? <Save className="h-4 w-4" /> : <Edit className="h-4 w-4" />}
+                      <span className="sr-only">{editingId === field.id ? 'Guardar' : 'Editar'}</span>
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => remove(index)} className="text-destructive hover:text-destructive">
+                      <Trash2 className="h-4 w-4" />
+                      <span className="sr-only">Eliminar</span>
+                    </Button>
+                  </div>
                   <div className="space-y-2">
                      <FormField
                       control={form.control}
@@ -126,16 +136,6 @@ export function InterviewManager() {
                         </FormItem>
                       )}
                     />
-                  </div>
-                  <div className="absolute top-2 right-2 flex gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => handleEdit(field.id, index)}>
-                      {editingId === field.id ? <Save className="h-4 w-4" /> : <Edit className="h-4 w-4" />}
-                      <span className="sr-only">{editingId === field.id ? 'Guardar' : 'Editar'}</span>
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => remove(index)} className="text-destructive hover:text-destructive">
-                      <Trash2 className="h-4 w-4" />
-                      <span className="sr-only">Eliminar</span>
-                    </Button>
                   </div>
                 </div>
               ))}
