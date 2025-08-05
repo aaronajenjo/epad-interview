@@ -24,9 +24,9 @@ const AnalyzeCandidatePersonaInputSchema = z.object({
 export type AnalyzeCandidatePersonaInput = z.infer<typeof AnalyzeCandidatePersonaInputSchema>;
 
 const AnalyzeCandidatePersonaOutputSchema = z.object({
-  summary: z.string().describe('A summary of the candidate persona.'),
-  enneagramType: z.string().describe('The Enneagram type of the candidate.'),
-  discColor: z.string().describe('The DISC color of the candidate (must be one of: rojo, azul, verde, amarillo).'),
+  summary: z.string().describe('Un resumen de la personalidad del candidato.'),
+  enneagramType: z.string().describe('El tipo de Eneagrama del candidato.'),
+  discColor: z.string().describe('El color DISC del candidato (debe ser uno de: rojo, azul, verde, amarillo).'),
 });
 export type AnalyzeCandidatePersonaOutput = z.infer<typeof AnalyzeCandidatePersonaOutputSchema>;
 
@@ -39,27 +39,29 @@ const prompt = ai.definePrompt({
   name: 'analyzeCandidatePersonaPrompt',
   input: {schema: AnalyzeCandidatePersonaInputSchema},
   output: {schema: AnalyzeCandidatePersonaOutputSchema},
-  prompt: `You are an expert HR analyst specializing in understanding candidate personas based on interview transcripts.
+  prompt: `Eres un experto analista de recursos humanos especializado en comprender la personalidad de los candidatos a partir de las transcripciones de las entrevistas.
 
-You will analyze the provided list of interview questions and answers, as well as general observations, to determine the candidate's Enneagram type, DISC color, and overall personality traits. The 'answer' field may contain the candidate's literal words or the interviewer's impressions of the response.
+Analizarás la lista de preguntas y respuestas de la entrevista, así como las observaciones generales, para determinar el tipo de Eneagrama, el color DISC y los rasgos generales de personalidad del candidato. El campo 'respuesta' puede contener las palabras literales del candidato o las impresiones del entrevistador sobre la respuesta.
 
-Based on your analysis, you will provide a summary of the candidate's persona, including their strengths, weaknesses, communication style, and potential fit within a team and company culture.
+Basándote en tu análisis, proporcionarás un resumen de la personalidad del candidato, incluyendo sus fortalezas, debilidades, estilo de comunicación y posible encaje en un equipo y cultura de empresa.
 
-Interview Q&A:
+**IMPORTANTE: Tu respuesta debe ser completamente en español.**
+
+Preguntas y Respuestas de la Entrevista:
 {{#each entries}}
-  Question: {{{this.question}}}
-  Answer: {{{this.answer}}}
+  Pregunta: {{{this.question}}}
+  Respuesta: {{{this.answer}}}
 {{/each}}
 
 {{#if observations}}
-General Observations:
+Observaciones Generales:
 {{{observations}}}
 {{/if}}
 
-Output:
-- Summary: A detailed summary of the candidate's persona.
-- Enneagram Type: The candidate's likely Enneagram type.
-- DISC Color: The candidate's DISC color (must be one of: rojo, azul, verde, amarillo).`, 
+Salida:
+- Resumen: Un resumen detallado de la personalidad del candidato.
+- Tipo de Eneagrama: El tipo de Eneagrama probable del candidato.
+- Color DISC: El color DISC del candidato (debe ser uno de: rojo, azul, verde, amarillo).`, 
 });
 
 const analyzeCandidatePersonaFlow = ai.defineFlow(
