@@ -67,7 +67,7 @@ export function AiAnalysis({ entries, jobPosition, candidateName, onAnalysisStar
   };
 
   return (
-      <div className="text-center mt-8">
+      <div className="text-center my-8">
         <Button onClick={handleAnalyze} size="lg">
           <Sparkles className="mr-2 h-5 w-5" />
           Analizar Personalidad con IA

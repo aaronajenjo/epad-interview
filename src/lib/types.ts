@@ -15,7 +15,54 @@ export interface AnalyzeCandidatePersonaOutput {
   verdict: string;
 }
 
-export const PREDEFINED_QUESTIONS = [
+export const SHORT_FORM_QUESTIONS = [
+    // DISC Rojo
+    {
+      id: 'disc-r1',
+      question: 'Cuéntame una ocasión en la que tuviste que tomar una decisión difícil en poco tiempo. ¿Qué hiciste?',
+      answer: '',
+    },
+    {
+      id: 'disc-r6',
+      question: 'Cuéntame de una vez que tu estilo directo generó un conflicto. ¿Qué aprendiste?',
+      answer: '',
+    },
+    // DISC Amarillo
+    {
+      id: 'disc-a1',
+      question: 'Háblame de una ocasión en la que tu actitud positiva motivó a tus compañeros.',
+      answer: '',
+    },
+    {
+      id: 'disc-a6',
+      question: 'Cuéntame de una vez que te costó mantener la atención en una tarea repetitiva.',
+      answer: '',
+    },
+    // DISC Verde
+    {
+      id: 'disc-v1',
+      question: 'Cuéntame de una situación en la que tu paciencia ayudó a resolver un conflicto.',
+      answer: '',
+    },
+     {
+      id: 'disc-v5',
+      question: 'Describe una situación donde tuviste que decidir bajo presión.',
+      answer: '',
+    },
+    // DISC Azul
+    {
+      id: 'disc-z2',
+      question: '¿Te ha pasado que por buscar la perfección has retrasado una entrega? ¿Qué aprendiste?',
+      answer: '',
+    },
+     {
+      id: 'disc-z5',
+      question: '¿Cómo tomarías una decisión sin datos críticos?',
+      answer: '',
+    },
+];
+
+export const LONG_FORM_QUESTIONS = [
     // DISC Rojo
     {
       id: 'disc-r1',
@@ -166,3 +213,5 @@ export const PREDEFINED_QUESTIONS = [
       answer: '',
     },
   ];
+
+export const PREDEFINED_QUESTIONS = LONG_FORM_QUESTIONS;

@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import type { InterviewEntry, AnalyzeCandidatePersonaOutput } from '@/lib/types';
-import { PREDEFINED_QUESTIONS } from '@/lib/types';
+import { LONG_FORM_QUESTIONS, SHORT_FORM_QUESTIONS } from '@/lib/types';
 import { AiAnalysis, AnalysisResult } from '@/components/ai-analysis';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,6 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, Trash2, Loader2, Edit, Save, ChevronsUpDown } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Collapsible,
   CollapsibleContent,
@@ -36,16 +37,20 @@ const formSchema = z.object({
     z.object({
       id: z.string(),
       question: z.string(),
-      answer: z.string().min(1, 'La respuesta no puede estar vacía.'),
+      answer: z.string(),
     })
   ),
 });
+
+type FormType = 'short' | 'long';
 
 export function InterviewManager() {
   const [analysisResult, setAnalysisResult] = useState<AnalyzeCandidatePersonaOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isPredefinedOpen, setIsPredefinedOpen] = useState(false)
+  const [formType, setFormType] = useState<FormType>('long');
+
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -54,17 +59,17 @@ export function InterviewManager() {
       jobPosition: '',
       observations: '',
       entries: [],
-      predefinedEntries: PREDEFINED_QUESTIONS,
+      predefinedEntries: formType === 'long' ? LONG_FORM_QUESTIONS : SHORT_FORM_QUESTIONS,
     },
     mode: 'onChange',
   });
-
+  
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: 'entries',
   });
   
-  const { fields: predefinedFields } = useFieldArray({
+  const { fields: predefinedFields, replace: replacePredefined } = useFieldArray({
     control: form.control,
     name: "predefinedEntries",
   });
@@ -82,11 +87,26 @@ export function InterviewManager() {
     }
   }
 
+  const handleTabChange = (value: string) => {
+    const newFormType = value as FormType;
+    setFormType(newFormType);
+    if (newFormType === 'long') {
+        replacePredefined(LONG_FORM_QUESTIONS);
+    } else {
+        replacePredefined(SHORT_FORM_QUESTIONS);
+    }
+  }
+
   return (
     <div className="max-w-4xl mx-auto space-y-8">
+      <Tabs value={formType} onValueChange={handleTabChange} className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="long">Formulario Extenso</TabsTrigger>
+            <TabsTrigger value="short">Formulario Corto</TabsTrigger>
+        </TabsList>
       <Form {...form}>
         <form>
-          <div className="space-y-8">
+          <div className="space-y-8 mt-8">
             <Card>
               <CardHeader>
                 <CardTitle className="font-headline text-2xl">Registro de Entrevista</CardTitle>
@@ -235,6 +255,7 @@ export function InterviewManager() {
           </div>
         </form>
       </Form>
+      </Tabs>
 
 
       {isLoading ? (
@@ -252,7 +273,7 @@ export function InterviewManager() {
 
       {!isLoading && (
         <AiAnalysis
-          entries={[...form.getValues().entries, ...form.getValues().predefinedEntries]}
+          entries={[...form.getValues().entries, ...form.getValues().predefinedEntries.filter(e => e.answer.trim() !== '')]}
           jobPosition={form.getValues().jobPosition}
           candidateName={form.getValues().candidateName}
           onAnalysisStart={() => {
