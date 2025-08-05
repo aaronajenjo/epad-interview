@@ -1,27 +1,13 @@
 import type { LucideIcon } from 'lucide-react';
 
-export type QuestionCategory =
-  | 'General'
-  | 'Becario'
-  | 'Junior'
-  | 'Senior'
-  | 'A Pillar'
-  | 'Frontend'
-  | 'Backend'
-  | 'Bases de datos'
-  | 'Docker'
-  | 'Cloud'
-  | 'Testing';
-
-export interface Question {
+export interface InterviewEntry {
   id: string;
-  category: QuestionCategory;
   question: string;
-  subCategory?: string;
-  details?: React.ReactNode;
+  answer: string;
 }
 
-export interface CategoryInfo {
-  name: QuestionCategory;
-  icon: LucideIcon;
+export interface AnalyzeCandidatePersonaOutput {
+  summary: string;
+  enneagramType: string;
+  discColor: string;
 }

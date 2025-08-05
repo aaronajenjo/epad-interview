@@ -1,7 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AiAnalysis } from '@/components/ai-analysis';
-import { QuestionBank } from '@/components/question-bank';
-import { Bot } from 'lucide-react';
+import { InterviewManager } from '@/components/interview-manager';
 
 export default function Home() {
   return (
@@ -14,22 +11,7 @@ export default function Home() {
           Tu asistente IA para entrevistas técnicas.
         </p>
       </header>
-
-      <Tabs defaultValue="questions" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="questions">Banco de Preguntas</TabsTrigger>
-          <TabsTrigger value="analysis">
-            <Bot className="mr-2 h-4 w-4" />
-            Análisis con IA
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="questions" className="mt-6">
-          <QuestionBank />
-        </TabsContent>
-        <TabsContent value="analysis" className="mt-6">
-          <AiAnalysis />
-        </TabsContent>
-      </Tabs>
+      <InterviewManager />
     </main>
   );
 }

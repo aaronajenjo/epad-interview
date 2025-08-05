@@ -10,11 +10,15 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import type { InterviewEntry, AnalyzeCandidatePersonaOutput as ACOutput } from '@/lib/types';
+
 
 const AnalyzeCandidatePersonaInputSchema = z.object({
-  interviewTranscript: z
-    .string()
-    .describe('The transcript of the interview with the candidate.'),
+  entries: z.array(z.object({
+    id: z.string(),
+    question: z.string(),
+    answer: z.string(),
+  })).describe('A list of question and answer pairs from the interview.'),
 });
 export type AnalyzeCandidatePersonaInput = z.infer<typeof AnalyzeCandidatePersonaInputSchema>;
 
@@ -24,6 +28,7 @@ const AnalyzeCandidatePersonaOutputSchema = z.object({
   discColor: z.string().describe('The DISC color of the candidate.'),
 });
 export type AnalyzeCandidatePersonaOutput = z.infer<typeof AnalyzeCandidatePersonaOutputSchema>;
+
 
 export async function analyzeCandidatePersona(input: AnalyzeCandidatePersonaInput): Promise<AnalyzeCandidatePersonaOutput> {
   return analyzeCandidatePersonaFlow(input);
@@ -35,11 +40,15 @@ const prompt = ai.definePrompt({
   output: {schema: AnalyzeCandidatePersonaOutputSchema},
   prompt: `You are an expert HR analyst specializing in understanding candidate personas based on interview transcripts.
 
-You will analyze the provided interview transcript to determine the candidate's Enneagram type, DISC color, and overall personality traits.
+You will analyze the provided list of interview questions and answers to determine the candidate's Enneagram type, DISC color, and overall personality traits.
 
 Based on your analysis, you will provide a summary of the candidate's persona, including their strengths, weaknesses, communication style, and potential fit within a team and company culture.
 
-Interview Transcript: {{{interviewTranscript}}}
+Interview Q&A:
+{{#each entries}}
+  Question: {{{this.question}}}
+  Answer: {{{this.answer}}}
+{{/each}}
 
 Output:
 - Summary: A detailed summary of the candidate's persona.

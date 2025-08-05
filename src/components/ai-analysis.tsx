@@ -1,11 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { analyzeCandidatePersona } from '@/ai/flows/analyze-candidate-persona';
-import type { AnalyzeCandidatePersonaOutput } from '@/ai/flows/analyze-candidate-persona';
+import type { AnalyzeCandidatePersonaOutput, InterviewEntry } from '@/lib/types';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -16,42 +13,33 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Sparkles, Palette, Fingerprint } from 'lucide-react';
 
-const formSchema = z.object({
-  interviewTranscript: z
-    .string()
-    .min(50, { message: 'La transcripción debe tener al menos 50 caracteres.' }),
-});
+interface AiAnalysisProps {
+  entries: InterviewEntry[];
+  onAnalysisStart: () => void;
+  onAnalysisComplete: (result: AnalyzeCandidatePersonaOutput) => void;
+  onAnalysisError: () => void;
+}
 
-export function AiAnalysis() {
-  const [analysisResult, setAnalysisResult] = useState<AnalyzeCandidatePersonaOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+export function AiAnalysis({ entries, onAnalysisStart, onAnalysisComplete, onAnalysisError }: AiAnalysisProps) {
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      interviewTranscript: '',
-    },
-  });
+  const handleAnalyze = async () => {
+    if (entries.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: 'No hay preguntas',
+        description: 'Por favor, añade al menos una pregunta y respuesta antes de analizar.',
+      });
+      return;
+    }
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    setIsLoading(true);
-    setAnalysisResult(null);
+    onAnalysisStart();
     try {
-      const result = await analyzeCandidatePersona(values);
-      setAnalysisResult(result);
+      const result = await analyzeCandidatePersona({ entries });
+      onAnalysisComplete(result);
     } catch (error) {
       console.error('Error analyzing persona:', error);
       toast({
@@ -59,62 +47,24 @@ export function AiAnalysis() {
         title: 'Error en el análisis',
         description: 'No se pudo completar el análisis. Por favor, inténtalo de nuevo.',
       });
-    } finally {
-      setIsLoading(false);
+      onAnalysisError();
     }
-  }
+  };
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline text-2xl flex items-center gap-2">
-            <Sparkles className="text-primary" />
-            Análisis de Personalidad con IA
-          </CardTitle>
-          <CardDescription>
-            Pega la transcripción de la entrevista para generar un resumen de la personalidad del candidato,
-            su tipo de Eneagrama y su color DISC.
-          </CardDescription>
-        </CardHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CardContent>
-              <FormField
-                control={form.control}
-                name="interviewTranscript"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Transcripción de la entrevista</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Pega aquí la transcripción completa de la entrevista..."
-                        className="min-h-[200px] resize-y"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-            <CardFooter>
-              <Button type="submit" disabled={isLoading} className="w-full md:w-auto">
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Analizando...
-                  </>
-                ) : (
-                  'Analizar Personalidad'
-                )}
-              </Button>
-            </CardFooter>
-          </form>
-        </Form>
-      </Card>
+      <div className="text-center mt-8">
+        <Button onClick={handleAnalyze} size="lg">
+          <Sparkles className="mr-2 h-5 w-5" />
+          Analizar Personalidad con IA
+        </Button>
+      </div>
+  );
+}
 
-      {analysisResult && (
+export function AnalysisResult({ result }: { result: AnalyzeCandidatePersonaOutput | null }) {
+    if (!result) return null;
+
+    return (
         <div className="mt-8 space-y-6">
             <h2 className="font-headline text-3xl text-center">Resultados del Análisis</h2>
           <Card>
@@ -125,7 +75,7 @@ export function AiAnalysis() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground">{analysisResult.summary}</p>
+              <p className="text-muted-foreground">{result.summary}</p>
             </CardContent>
           </Card>
           <div className="grid md:grid-cols-2 gap-6">
@@ -137,7 +87,7 @@ export function AiAnalysis() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-bold text-accent">{analysisResult.enneagramType}</p>
+                <p className="text-2xl font-bold text-accent">{result.enneagramType}</p>
               </CardContent>
             </Card>
             <Card>
@@ -148,12 +98,10 @@ export function AiAnalysis() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-bold text-accent">{analysisResult.discColor}</p>
+                <p className="text-2xl font-bold text-accent">{result.discColor}</p>
               </CardContent>
             </Card>
           </div>
         </div>
-      )}
-    </div>
-  );
+    )
 }
