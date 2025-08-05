@@ -10,7 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import type { InterviewEntry, AnalyzeCandidatePersonaOutput as ACOutput } from '@/lib/types';
+import type { InterviewEntry } from '@/lib/types';
 
 
 const AnalyzeCandidatePersonaInputSchema = z.object({
@@ -19,14 +19,18 @@ const AnalyzeCandidatePersonaInputSchema = z.object({
     question: z.string(),
     answer: z.string(),
   })).describe('A list of question and answer pairs from the interview.'),
+  jobPosition: z.string().describe('The job position the candidate is applying for.'),
   observations: z.string().optional().describe('General observations about the candidate.'),
 });
 export type AnalyzeCandidatePersonaInput = z.infer<typeof AnalyzeCandidatePersonaInputSchema>;
 
 const AnalyzeCandidatePersonaOutputSchema = z.object({
-  summary: z.string().describe('Un resumen de la personalidad del candidato.'),
+  summary: z.string().describe('Un resumen de la personalidad del candidato, incluyendo fortalezas, debilidades y estilo de comunicación.'),
   enneagramType: z.string().describe('El tipo de Eneagrama del candidato.'),
+  enneagramExplanation: z.string().describe('Una explicación de por qué se ha asignado ese tipo de Eneagrama, basándose en las respuestas.'),
   discColor: z.string().describe('El color DISC del candidato (debe ser uno de: rojo, azul, verde, amarillo).'),
+  discExplanation: z.string().describe('Una explicación de por qué se ha asignado ese color DISC, basándose en las respuestas.'),
+  verdict: z.string().describe('Un veredicto final sobre la idoneidad del candidato para el puesto, recomendando si seguir adelante o buscar otras opciones.'),
 });
 export type AnalyzeCandidatePersonaOutput = z.infer<typeof AnalyzeCandidatePersonaOutputSchema>;
 
@@ -41,9 +45,15 @@ const prompt = ai.definePrompt({
   output: {schema: AnalyzeCandidatePersonaOutputSchema},
   prompt: `Eres un experto analista de recursos humanos especializado en comprender la personalidad de los candidatos a partir de las transcripciones de las entrevistas.
 
-Analizarás la lista de preguntas y respuestas de la entrevista, así como las observaciones generales, para determinar el tipo de Eneagrama, el color DISC y los rasgos generales de personalidad del candidato. El campo 'respuesta' puede contener las palabras literales del candidato o las impresiones del entrevistador sobre la respuesta.
+Analizarás la lista de preguntas y respuestas de la entrevista, las observaciones generales y el puesto al que opta el candidato ({{{jobPosition}}}) para determinar su tipo de Eneagrama, su color DISC y sus rasgos generales de personalidad. El campo 'respuesta' puede contener las palabras literales del candidato o las impresiones del entrevistador sobre la respuesta.
 
-Basándote en tu análisis, proporcionarás un resumen de la personalidad del candidato, incluyendo sus fortalezas, debilidades, estilo de comunicación y posible encaje en un equipo y cultura de empresa.
+Basándote en tu análisis completo, proporcionarás:
+1. Un resumen detallado de la personalidad del candidato, incluyendo sus fortalezas, debilidades y estilo de comunicación.
+2. Su tipo de Eneagrama más probable.
+3. Una explicación clara de por qué has determinado ese tipo de Eneagrama, citando ejemplos de sus respuestas.
+4. Su color DISC (debe ser uno de: rojo, azul, verde, amarillo).
+5. Una explicación clara de por qué has determinado ese color DISC, citando ejemplos de sus respuestas.
+6. Un veredicto final sobre si el candidato encaja bien en un puesto de este estilo ({{{jobPosition}}}). Debes concluir si es recomendable seguir adelante con el candidato o si sería mejor explorar otras opciones, justificando tu recomendación.
 
 **IMPORTANTE: Tu respuesta debe ser completamente en español.**
 
@@ -57,11 +67,7 @@ Preguntas y Respuestas de la Entrevista:
 Observaciones Generales:
 {{{observations}}}
 {{/if}}
-
-Salida:
-- Resumen: Un resumen detallado de la personalidad del candidato.
-- Tipo de Eneagrama: El tipo de Eneagrama probable del candidato.
-- Color DISC: El color DISC del candidato (debe ser uno de: rojo, azul, verde, amarillo).`, 
+`, 
 });
 
 const analyzeCandidatePersonaFlow = ai.defineFlow(

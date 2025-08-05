@@ -9,7 +9,10 @@ export interface InterviewEntry {
 export interface AnalyzeCandidatePersonaOutput {
   summary: string;
   enneagramType: string;
+  enneagramExplanation: string;
   discColor: string;
+  discExplanation: string;
+  verdict: string;
 }
 
 export const PREDEFINED_QUESTIONS = [

@@ -14,16 +14,19 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Sparkles, Palette, Fingerprint } from 'lucide-react';
+import { Loader2, Sparkles, Palette, Fingerprint, FileDown, Briefcase } from 'lucide-react';
+import { PdfReport } from './pdf-report';
 
 interface AiAnalysisProps {
   entries: InterviewEntry[];
+  jobPosition: string;
+  candidateName: string;
   onAnalysisStart: () => void;
   onAnalysisComplete: (result: AnalyzeCandidatePersonaOutput) => void;
   onAnalysisError: () => void;
 }
 
-export function AiAnalysis({ entries, onAnalysisStart, onAnalysisComplete, onAnalysisError }: AiAnalysisProps) {
+export function AiAnalysis({ entries, jobPosition, candidateName, onAnalysisStart, onAnalysisComplete, onAnalysisError }: AiAnalysisProps) {
   const { toast } = useToast();
 
   const handleAnalyze = async () => {
@@ -37,11 +40,20 @@ export function AiAnalysis({ entries, onAnalysisStart, onAnalysisComplete, onAna
       });
       return;
     }
+    
+    if (!jobPosition) {
+        toast({
+            variant: 'destructive',
+            title: 'Falta el puesto',
+            description: 'Por favor, especifica el puesto para el análisis.',
+        });
+        return;
+    }
 
     onAnalysisStart();
     try {
       // The observations will be handled by the parent component and passed in the `entries`
-      const result = await analyzeCandidatePersona({ entries: filledEntries });
+      const result = await analyzeCandidatePersona({ entries: filledEntries, jobPosition });
       onAnalysisComplete(result);
     } catch (error) {
       console.error('Error analyzing persona:', error);
@@ -64,12 +76,45 @@ export function AiAnalysis({ entries, onAnalysisStart, onAnalysisComplete, onAna
   );
 }
 
-export function AnalysisResult({ result }: { result: AnalyzeCandidatePersonaOutput | null }) {
+export function AnalysisResult({ result, candidateName, jobPosition }: { result: AnalyzeCandidatePersonaOutput | null; candidateName: string, jobPosition: string }) {
     if (!result) return null;
+
+    const handlePrint = () => {
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+            const reportHtml = document.getElementById('pdf-report')?.innerHTML;
+            if (reportHtml) {
+                printWindow.document.write(`<html><head><title>Informe del Candidato</title>`);
+                // Simple inline styles for printing
+                printWindow.document.write(`
+                    <style>
+                        body { font-family: sans-serif; line-height: 1.6; }
+                        h1, h2, h3 { color: #333; }
+                        .section { border-bottom: 1px solid #eee; padding-bottom: 1rem; margin-bottom: 1rem; }
+                        .verdict { background: #f2f2f2; padding: 1rem; border-left: 5px solid #cf052d; }
+                    </style>
+                `);
+                printWindow.document.write('</head><body>');
+                printWindow.document.write(reportHtml);
+                printWindow.document.write('</body></html>');
+                printWindow.document.close();
+                printWindow.print();
+            }
+        }
+    }
 
     return (
         <div className="mt-8 space-y-6">
-            <h2 className="font-headline text-3xl text-center">Resultados del Análisis</h2>
+            <div className='hidden'>
+                <PdfReport result={result} candidateName={candidateName} jobPosition={jobPosition} />
+            </div>
+            <div className="flex justify-between items-center mb-6">
+                <h2 className="font-headline text-3xl">Resultados del Análisis</h2>
+                <Button onClick={handlePrint} variant="outline">
+                    <FileDown />
+                    Exportar a PDF
+                </Button>
+            </div>
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-xl font-headline">
@@ -86,25 +131,38 @@ export function AnalysisResult({ result }: { result: AnalyzeCandidatePersonaOutp
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-xl font-headline">
                   <Palette className="text-primary"/>
-                  Tipo de Eneagrama
+                  Análisis Eneagrama
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
                 <p className="text-2xl font-bold text-accent">{result.enneagramType}</p>
+                <p className="text-muted-foreground">{result.enneagramExplanation}</p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-xl font-headline">
                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/><path d="M12 12m-2 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>
-                  Color DISC
+                  Análisis DISC
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
                 <p className="text-2xl font-bold text-accent capitalize">{result.discColor}</p>
+                 <p className="text-muted-foreground">{result.discExplanation}</p>
               </CardContent>
             </Card>
           </div>
+            <Card className="border-l-4 border-primary">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-xl font-headline">
+                        <Briefcase className="text-primary"/>
+                        Veredicto Final
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground">{result.verdict}</p>
+                </CardContent>
+            </Card>
         </div>
     )
 }
