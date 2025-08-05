@@ -16,48 +16,24 @@ export interface AnalyzeCandidatePersonaOutput {
 }
 
 export const SHORT_FORM_QUESTIONS = [
-    // DISC Rojo
     {
-      id: 'disc-r1',
-      question: 'Cuéntame una ocasión en la que tuviste que tomar una decisión difícil en poco tiempo. ¿Qué hiciste?',
-      answer: '',
-    },
-    {
-      id: 'disc-r6',
-      question: 'Cuéntame de una vez que tu estilo directo generó un conflicto. ¿Qué aprendiste?',
-      answer: '',
-    },
-    // DISC Amarillo
-    {
-      id: 'disc-a1',
-      question: 'Háblame de una ocasión en la que tu actitud positiva motivó a tus compañeros.',
+      id: 'short-q1',
+      question: '¿Qué te motiva más: hacer las cosas de forma correcta y mejorar el entorno, o conectar con las personas y sentir que eres necesitado?',
       answer: '',
     },
     {
-      id: 'disc-a6',
-      question: 'Cuéntame de una vez que te costó mantener la atención en una tarea repetitiva.',
+      id: 'short-q2',
+      question: 'En un mal día, ¿tiendes a volverte más crítico y perfeccionista contigo mismo, o a preocuparte por lo que otros puedan pensar de ti?',
       answer: '',
     },
-    // DISC Verde
     {
-      id: 'disc-v1',
-      question: 'Cuéntame de una situación en la que tu paciencia ayudó a resolver un conflicto.',
+      id: 'short-q3',
+      question: '¿Qué valoras más: la independencia y el conocimiento, o la seguridad y la lealtad del grupo?',
       answer: '',
     },
-     {
-      id: 'disc-v5',
-      question: 'Describe una situación donde tuviste que decidir bajo presión.',
-      answer: '',
-    },
-    // DISC Azul
     {
-      id: 'disc-z2',
-      question: '¿Te ha pasado que por buscar la perfección has retrasado una entrega? ¿Qué aprendiste?',
-      answer: '',
-    },
-     {
-      id: 'disc-z5',
-      question: '¿Cómo tomarías una decisión sin datos críticos?',
+      id: 'short-q4',
+      question: '¿Cómo manejas tus emociones en el trabajo? ¿Tiendes a mantenerlas bajo control y ser objetivo, o eres expresivo y buscas validación emocional?',
       answer: '',
     },
 ];
