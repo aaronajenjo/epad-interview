@@ -15,6 +15,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, Trash2, Loader2, Edit, Save } from 'lucide-react';
 
 const formSchema = z.object({
+  candidateName: z.string().min(1, 'El nombre del candidato no puede estar vacío.'),
+  jobPosition: z.string().min(1, 'El puesto no puede estar vacío.'),
   entries: z.array(
     z.object({
       id: z.string(),
@@ -32,6 +34,8 @@ export function InterviewManager() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      candidateName: '',
+      jobPosition: '',
       entries: [],
     },
     mode: 'onChange',
@@ -65,6 +69,34 @@ export function InterviewManager() {
         <CardContent>
           <Form {...form}>
             <div className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                 <FormField
+                  control={form.control}
+                  name="candidateName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nombre del Candidato</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Escribe el nombre..." />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="jobPosition"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Puesto</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Escribe el puesto..." />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                </div>
               {fields.map((field, index) => (
                 <div key={field.id} className="p-4 border rounded-lg space-y-4 relative bg-card">
                   <div className="space-y-2">
