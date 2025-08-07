@@ -6,6 +6,14 @@ export interface InterviewEntry {
   answer: string;
 }
 
+export interface ShortFormQuestion {
+    id: string;
+    question: string;
+    answer: string;
+    options?: string[];
+}
+
+
 export interface AnalyzeCandidatePersonaOutput {
   summary: string;
   enneagramType: string;
@@ -15,50 +23,71 @@ export interface AnalyzeCandidatePersonaOutput {
   verdict: string;
 }
 
-export const SHORT_FORM_QUESTIONS = [
+export const SHORT_FORM_QUESTIONS: ShortFormQuestion[] = [
     {
-      id: 'short-q1',
-      question: '¿Qué te motiva más: hacer las cosas de forma correcta y mejorar el entorno, o conectar con las personas y sentir que eres necesitado?',
-      answer: '',
+        id: 'short-q1',
+        question: 'En un proyecto de equipo, ¿cuál de estas frases te describe mejor?',
+        answer: '',
+        options: [
+            'Tomo el mando y me aseguro de que alcancemos los objetivos rápidamente.',
+            'Me aseguro de que todos estén motivados e inspiro al equipo con mi entusiasmo.',
+            'Priorizo la armonía del equipo y me aseguro de que todos se sientan escuchados.',
+            'Me centro en los detalles y me aseguro de que el trabajo se haga correctamente y sin errores.',
+            'Busco soluciones innovadoras y pienso en cómo podemos mejorar el proceso.'
+        ]
     },
     {
-      id: 'short-q2',
-      question: 'En un mal día, ¿tiendes a volverte más crítico y perfeccionista contigo mismo, o a preocuparte por lo que otros puedan pensar de ti?',
-      answer: '',
+        id: 'short-q2',
+        question: 'Cuando te enfrentas a un plazo de entrega ajustado, ¿cuál es tu reacción más habitual?',
+        answer: '',
+        options: [
+            'Me enfoco intensamente, tomo decisiones rápidas y presiono para que se cumpla.',
+            'Uso mi capacidad de persuasión para conseguir los recursos y el apoyo que necesitamos.',
+            'Mantengo la calma y ofrezco apoyo a mis compañeros para que el estrés no afecte al equipo.',
+            'Planifico meticulosamente cada paso y sigo el plan al pie de la letra para evitar imprevistos.',
+            'Me da un subidón de energía y disfruto buscando formas creativas de resolverlo.'
+        ]
     },
     {
-      id: 'short-q3',
-      question: '¿Qué valoras más: la independencia y el conocimiento, o la seguridad y la lealtad del grupo?',
-      answer: '',
+        id: 'short-q3',
+        question: '¿Qué situación te resulta más frustrante en el trabajo?',
+        answer: '',
+        options: [
+            'La indecisión y la falta de acción que retrasan los resultados.',
+            'La negatividad y la falta de entusiasmo que apagan la energía del equipo.',
+            'Los conflictos interpersonales y la falta de colaboración entre compañeros.',
+            'Los errores por descuido y la falta de atención a los estándares de calidad.',
+            'La monotonía y tener que hacer tareas repetitivas sin espacio para la creatividad.'
+        ]
     },
     {
-      id: 'short-q4',
-      question: '¿Cómo manejas tus emociones en el trabajo? ¿Tiendes a mantenerlas bajo control y ser objetivo, o eres expresivo y buscas validación emocional?',
-      answer: '',
+        id: 'short-q4',
+        question: 'A la hora de comunicarte, ¿qué estilo prefieres?',
+        answer: '',
+        options: [
+            'Ser directo, claro y ir al grano.',
+            'Ser inspirador, optimista y contar historias para conectar.',
+            'Ser un buen oyente, comprensivo y asegurarme de que todos participen.',
+            'Ser preciso, basarme en datos y aportar información detallada.',
+            'Ser curioso, hacer muchas preguntas y explorar diferentes puntos de vista.'
+        ]
     },
     {
-      id: 'short-q5',
-      question: 'Ante un nuevo proyecto, ¿prefieres tener un plan detallado antes de empezar o lanzarte a la acción y ajustar sobre la marcha?',
-      answer: '',
-    },
-    {
-      id: 'short-q6',
-      question: 'En un equipo, ¿disfrutas más convenciendo a los demás y generando entusiasmo o asegurándote de que todos se sientan cómodos y en armonía?',
-      answer: '',
-    },
-    {
-      id: 'short-q7',
-      question: '¿Qué es peor para ti: cometer un error por no haberlo revisado todo o perder una oportunidad por no haber actuado con rapidez?',
-      answer: '',
-    },
-    {
-      id: 'short-q8',
-      question: 'Cuando te enfrentas a un conflicto, ¿tiendes a abordarlo directamente para resolverlo o prefieres evitar la confrontación para mantener la paz?',
-      answer: '',
-    },
+        id: 'short-q5',
+        question: '¿Qué es lo que más valoras en un entorno laboral?',
+        answer: '',
+        options: [
+            'La oportunidad de liderar, competir y conseguir resultados tangibles.',
+            'Un ambiente social, dinámico y donde se reconozca mi contribución.',
+            'Un equipo estable, seguro y donde haya un fuerte sentido de comunidad.',
+            'Procesos claros, predictibilidad y la oportunidad de hacer un trabajo de alta calidad.',
+            'La libertad para experimentar, aprender cosas nuevas y no sentirme limitado por las reglas.'
+        ]
+    }
 ];
 
 export const LONG_FORM_QUESTIONS = [
+    // DISC Rojo
     {
       id: 'disc-r1',
       question: 'Cuéntame una ocasión en la que tuviste que tomar una decisión difícil en poco tiempo. ¿Qué hiciste?',
@@ -205,6 +234,26 @@ export const LONG_FORM_QUESTIONS = [
     {
       id: 'enneagram-q4',
       question: '¿Cómo manejas tus emociones en el trabajo? ¿Tiendes a mantenerlas bajo control y ser objetivo, o eres expresivo y buscas validación emocional?',
+      answer: '',
+    },
+    {
+      id: 'enneagram-q5',
+      question: 'Ante un nuevo proyecto, ¿prefieres tener un plan detallado antes de empezar o lanzarte a la acción y ajustar sobre la marcha?',
+      answer: '',
+    },
+    {
+      id: 'enneagram-q6',
+      question: 'En un equipo, ¿disfrutas más convenciendo a los demás y generando entusiasmo o asegurándote de que todos se sientan cómodos y en armonía?',
+      answer: '',
+    },
+    {
+      id: 'enneagram-q7',
+      question: '¿Qué es peor para ti: cometer un error por no haberlo revisado todo o perder una oportunidad por no haber actuado con rapidez?',
+      answer: '',
+    },
+    {
+      id: 'enneagram-q8',
+      question: 'Cuando te enfrentas a un conflicto, ¿tiendes a abordarlo directamente para resolverlo o prefieres evitar la confrontación para mantener la paz?',
       answer: '',
     },
   ];

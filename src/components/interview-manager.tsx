@@ -5,7 +5,7 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
-import type { InterviewEntry, AnalyzeCandidatePersonaOutput } from '@/lib/types';
+import type { InterviewEntry, AnalyzeCandidatePersonaOutput, ShortFormQuestion } from '@/lib/types';
 import { LONG_FORM_QUESTIONS, SHORT_FORM_QUESTIONS } from '@/lib/types';
 import { AiAnalysis, AnalysisResult } from '@/components/ai-analysis';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { PlusCircle, Trash2, Loader2, Edit, Save, ChevronsUpDown } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -38,6 +39,7 @@ const formSchema = z.object({
       id: z.string(),
       question: z.string(),
       answer: z.string(),
+      options: z.array(z.string()).optional(),
     })
   ),
 });
@@ -96,6 +98,7 @@ export function InterviewManager() {
     setFormType(newFormType);
     form.reset({
         ...form.getValues(),
+        entries: [],
         predefinedEntries: newFormType === 'long' ? LONG_FORM_QUESTIONS : SHORT_FORM_QUESTIONS,
     });
   }
@@ -245,13 +248,30 @@ export function InterviewManager() {
                                   control={form.control}
                                   name={`predefinedEntries.${index}.answer`}
                                   render={({ field: answerField }) => (
-                                  <FormItem>
-                                      <FormLabel className='font-semibold'>{predefinedFields[index].question}</FormLabel>
-                                      <FormControl>
-                                      <Textarea {...answerField} placeholder="Añade la respuesta o tus sensaciones..." className="resize-y mt-2" />
-                                      </FormControl>
-                                      <FormMessage />
-                                  </FormItem>
+                                    <FormItem className="space-y-3">
+                                        <FormLabel className='font-semibold'>{predefinedFields[index].question}</FormLabel>
+                                        <FormControl>
+                                            {formType === 'short' && field.options ? (
+                                                <RadioGroup
+                                                    onValueChange={answerField.onChange}
+                                                    defaultValue={answerField.value}
+                                                    className="flex flex-col space-y-2"
+                                                >
+                                                    {field.options.map((option, optionIdx) => (
+                                                        <FormItem key={`${field.id}-option-${optionIdx}`} className="flex items-center space-x-3 space-y-0">
+                                                            <FormControl>
+                                                                <RadioGroupItem value={option} />
+                                                            </FormControl>
+                                                            <FormLabel className="font-normal">{option}</FormLabel>
+                                                        </FormItem>
+                                                    ))}
+                                                </RadioGroup>
+                                            ) : (
+                                                <Textarea {...answerField} placeholder="Añade la respuesta o tus sensaciones..." className="resize-y mt-2" />
+                                            )}
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
                                   )}
                               />
                               </div>
