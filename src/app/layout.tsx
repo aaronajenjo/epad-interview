@@ -3,7 +3,7 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Interview Ace',
+  title: 'Interview Assistant',
   description: 'Tu asistente IA para entrevistas técnicas.',
 };
 
@@ -21,7 +21,8 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <header className="fixed top-0 left-0 w-full bg-white shadow-md z-50 header-gradient-border">
-          <div className="container mx-auto flex justify-end items-center p-4 h-20">
+          <div className="container mx-auto flex justify-between items-center p-4 h-20">
+            <h1 className="font-headline text-2xl font-bold">Interview Assistant</h1>
             <svg version="1.1" id="Layer_1" xmlnsX="ns_extend;" xmlnsI="ns_ai;" xmlnsGraph="ns_graphs;" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 404.5 51.4" className="h-7">
               <style type="text/css">{`
                 .st0{fill:#F48120;}
