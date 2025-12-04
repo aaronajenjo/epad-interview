@@ -1,0 +1,73 @@
+name: Build & Deploy
+
+on:
+  push:
+    branches:
+      - master
+
+env:
+  REMOTE_DIR: ./
+  ARTIFACTS_PATH: ./dist/canagrosa-frontend
+  OUTPUT_PATH: ./dist/canagrosa-frontend/browser/
+
+jobs:
+
+  build-prod:
+    name: Build Angular Project
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v3
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          npm install
+          npm install @angular/cli
+
+      - name: Build Angular (Azure build)
+        run: npm run build-azure
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: build-dist
+          path: ${{ env.ARTIFACTS_PATH }}
+
+
+  deploy-prod:
+    name: Deploy via FTP
+    runs-on: ubuntu-18.04
+    needs: build-prod
+
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v3
+        with:
+          name: build-dist
+          path: dist/
+
+      - name: Install lftp
+        run: |
+          sudo apt-get update -qy
+          sudo apt-get install -y lftp ca-certificates
+          sudo update-ca-certificates
+
+      - name: Show output folder
+        run: ls -l ${{ env.OUTPUT_PATH }}
+
+      - name: Deploy to FTP
+        run: |
+          lftp -c "set ftp:ssl-allow no; \
+                   open -u $FTP_USER_NAME,$FTP_USER_PWD $PUBLISH_URL; \
+                   mirror -R --verbose ${{ env.OUTPUT_PATH }} ${{ env.REMOTE_DIR }} \
+                   --no-perms --delete --overwrite"
+        env:
+          FTP_USER_NAME: ${{ secrets.FTP_USER_NAME }}
+          FTP_USER_PWD: ${{ secrets.FTP_USER_PWD }}
+          PUBLISH_URL: ${{ secrets.PUBLISH_URL }}
