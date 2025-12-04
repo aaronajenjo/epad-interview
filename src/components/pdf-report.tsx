@@ -40,8 +40,18 @@ export function PdfReport({ result, candidateName, jobPosition }: PdfReportProps
                 
                 <section className="section">
                     <h3 className="text-2xl font-semibold mb-4">Análisis DISC</h3>
-                    <p className="text-xl font-bold capitalize mb-2">{result.discColor}</p>
-                    <p>{result.discExplanation}</p>
+                     <div>
+                        <p style={{ fontSize: '0.875rem', color: '#6b7280' }}>Principal</p>
+                        <p className="text-xl font-bold capitalize mb-2">{result.discColor}</p>
+                        <p>{result.discExplanation}</p>
+                    </div>
+                    {result.secondaryDiscColor && (
+                         <div style={{ marginTop: '1rem' }}>
+                            <p style={{ fontSize: '0.875rem', color: '#6b7280' }}>Secundario</p>
+                            <p className="text-lg font-bold capitalize mb-2">{result.secondaryDiscColor}</p>
+                            <p>{result.secondaryDiscExplanation}</p>
+                        </div>
+                    )}
                 </section>
             </div>
 

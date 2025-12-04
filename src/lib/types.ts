@@ -20,6 +20,8 @@ export interface AnalyzeCandidatePersonaOutput {
   enneagramExplanation: string;
   discColor: string;
   discExplanation: string;
+  secondaryDiscColor?: string;
+  secondaryDiscExplanation?: string;
   verdict: string;
 }
 

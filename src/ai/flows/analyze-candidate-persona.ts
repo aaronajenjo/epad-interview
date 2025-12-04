@@ -28,8 +28,10 @@ const AnalyzeCandidatePersonaOutputSchema = z.object({
   summary: z.string().describe('Un resumen de la personalidad del candidato, incluyendo fortalezas, debilidades y estilo de comunicación.'),
   enneagramType: z.string().describe('El tipo de Eneagrama del candidato.'),
   enneagramExplanation: z.string().describe('Una explicación de por qué se ha asignado ese tipo de Eneagrama, basándose en las respuestas.'),
-  discColor: z.string().describe('El color DISC del candidato (debe ser uno de: rojo, azul, verde, amarillo).'),
-  discExplanation: z.string().describe('Una explicación de por qué se ha asignado ese color DISC, basándose en las respuestas.'),
+  discColor: z.string().describe('El color DISC principal del candidato (debe ser uno de: rojo, azul, verde, amarillo).'),
+  discExplanation: z.string().describe('Una explicación de por qué se ha asignado ese color DISC principal, basándose en las respuestas.'),
+  secondaryDiscColor: z.string().optional().describe('El color DISC secundario del candidato, si es claramente identificable (puede ser rojo, azul, verde o amarillo).'),
+  secondaryDiscExplanation: z.string().optional().describe('Una explicación de por qué se ha asignado ese color DISC secundario, si aplica.'),
   verdict: z.string().describe('Un veredicto final sobre la idoneidad del candidato para el puesto, recomendando si seguir adelante o buscar otras opciones.'),
 });
 export type AnalyzeCandidatePersonaOutput = z.infer<typeof AnalyzeCandidatePersonaOutputSchema>;
@@ -51,9 +53,11 @@ Basándote en tu análisis completo, proporcionarás:
 1. Un resumen detallado de la personalidad del candidato, incluyendo sus fortalezas, debilidades y estilo de comunicación.
 2. Su tipo de Eneagrama más probable.
 3. Una explicación clara de por qué has determinado ese tipo de Eneagrama, citando ejemplos de sus respuestas.
-4. Su color DISC (debe ser uno de: rojo, azul, verde, amarillo).
-5. Una explicación clara de por qué has determinado ese color DISC, citando ejemplos de sus respuestas.
-6. Un veredicto final sobre si el candidato encaja bien en un puesto de este estilo ({{{jobPosition}}}). Debes concluir si es recomendable seguir adelante con el candidato o si sería mejor explorar otras opciones, justificando tu recomendación.
+4. Su color DISC principal (debe ser uno de: rojo, azul, verde, amarillo).
+5. Una explicación clara de por qué has determinado ese color DISC principal, citando ejemplos de sus respuestas.
+6. Si existe un segundo color DISC claramente identificable, indícalo. Si no es claro o no aplica, deja los campos 'secondaryDiscColor' y 'secondaryDiscExplanation' vacíos.
+7. Una explicación de por qué has determinado ese segundo color DISC, si aplica.
+8. Un veredicto final sobre si el candidato encaja bien en un puesto de este estilo ({{{jobPosition}}}). Debes concluir si es recomendable seguir adelante con el candidato o si sería mejor explorar otras opciones, justificando tu recomendación.
 
 **IMPORTANTE: Tu respuesta debe ser completamente en español.**
 

@@ -17,6 +17,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Sparkles, Palette, Fingerprint, FileDown, Briefcase } from 'lucide-react';
 import { PdfReport } from './pdf-report';
+import { Separator } from './ui/separator';
 
 interface AiAnalysisProps {
   entries: InterviewEntry[];
@@ -36,8 +37,8 @@ export function AiAnalysis({ entries, jobPosition, candidateName, onAnalysisStar
     // Check if the entry is from the short form questions and reformat it
     filledEntries = filledEntries.map(entry => {
         const shortQuestion = SHORT_FORM_QUESTIONS.find(q => q.id === entry.id);
-        if (shortQuestion && shortQuestion.options?.includes(entry.answer)) {
-            return {
+        if (shortQuestion) {
+             return {
                 id: entry.id,
                 question: shortQuestion.question,
                 answer: entry.answer,
@@ -161,8 +162,21 @@ export function AnalysisResult({ result, candidateName, jobPosition }: { result:
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-2xl font-bold text-accent capitalize">{result.discColor}</p>
-                 <p className="text-muted-foreground">{result.discExplanation}</p>
+                 <div>
+                    <p className="text-sm font-medium text-muted-foreground">Principal</p>
+                    <p className="text-2xl font-bold text-accent capitalize">{result.discColor}</p>
+                    <p className="text-muted-foreground mt-2">{result.discExplanation}</p>
+                </div>
+                {result.secondaryDiscColor && (
+                    <>
+                        <Separator className="my-4" />
+                        <div>
+                            <p className="text-sm font-medium text-muted-foreground">Secundario</p>
+                            <p className="text-xl font-bold text-accent capitalize">{result.secondaryDiscColor}</p>
+                            <p className="text-muted-foreground mt-2">{result.secondaryDiscExplanation}</p>
+                        </div>
+                    </>
+                )}
               </CardContent>
             </Card>
           </div>
