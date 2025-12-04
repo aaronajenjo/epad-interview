@@ -5,22 +5,25 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
-import type { InterviewEntry, AnalyzeCandidatePersonaOutput, ShortFormQuestion } from '@/lib/types';
+import type { InterviewEntry, AnalyzeCandidatePersonaOutput } from '@/lib/types';
 import { LONG_FORM_QUESTIONS, SHORT_FORM_QUESTIONS } from '@/lib/types';
 import { AiAnalysis, AnalysisResult } from '@/components/ai-analysis';
+import { generateInterviewQuestions } from '@/ai/flows/generate-questions';
+
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { PlusCircle, Trash2, Loader2, Edit, Save, ChevronsUpDown } from 'lucide-react';
+import { PlusCircle, Trash2, Loader2, Edit, Save, ChevronsUpDown, Sparkles, Wand2 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
+import { useToast } from '@/hooks/use-toast';
 
 
 const formSchema = z.object({
@@ -49,9 +52,12 @@ type FormType = 'long' | 'short';
 export function InterviewManager() {
   const [analysisResult, setAnalysisResult] = useState<AnalyzeCandidatePersonaOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGeneratingQuestions, setIsGeneratingQuestions] = useState(false);
+  const [generatedQuestions, setGeneratedQuestions] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isPredefinedOpen, setIsPredefinedOpen] = useState(false)
   const [formType, setFormType] = useState<FormType>('long');
+  const { toast } = useToast();
 
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -102,6 +108,33 @@ export function InterviewManager() {
         predefinedEntries: newFormType === 'long' ? LONG_FORM_QUESTIONS : SHORT_FORM_QUESTIONS,
     });
   }
+  
+  const handleGenerateQuestions = async () => {
+    const { jobPosition, observations } = form.getValues();
+    if (!jobPosition) {
+        toast({
+            variant: 'destructive',
+            title: 'Falta el puesto',
+            description: 'Por favor, especifica el puesto para generar preguntas.',
+        });
+        return;
+    }
+    setIsGeneratingQuestions(true);
+    setGeneratedQuestions([]);
+    try {
+        const result = await generateInterviewQuestions({ jobPosition, observations });
+        setGeneratedQuestions(result.questions);
+    } catch (error) {
+        console.error('Error generating questions:', error);
+        toast({
+            variant: 'destructive',
+            title: 'Error al generar preguntas',
+            description: 'No se pudieron generar las preguntas. Inténtalo de nuevo.',
+        });
+    } finally {
+        setIsGeneratingQuestions(false);
+    }
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -213,6 +246,40 @@ export function InterviewManager() {
                       Añadir Pregunta y Respuesta
                   </Button>
               </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline text-2xl">Preguntas Generadas por IA</CardTitle>
+                    <CardDescription>Genera preguntas personalizadas basadas en el puesto y tus observaciones.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button type="button" onClick={handleGenerateQuestions} disabled={isGeneratingQuestions}>
+                        {isGeneratingQuestions ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                            <Wand2 className="mr-2 h-4 w-4" />
+                        )}
+                        Generar Preguntas
+                    </Button>
+
+                    {isGeneratingQuestions && (
+                        <div className="mt-4 text-center text-muted-foreground">
+                            <p>La IA está pensando... Esto puede tardar unos segundos.</p>
+                        </div>
+                    )}
+                    
+                    {generatedQuestions.length > 0 && (
+                        <div className="mt-6 space-y-3">
+                            <h3 className="font-semibold">Preguntas sugeridas:</h3>
+                            <ul className="list-decimal list-inside space-y-2 text-sm text-muted-foreground bg-muted p-4 rounded-md">
+                                {generatedQuestions.map((q, i) => (
+                                    <li key={i}>{q}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                </CardContent>
             </Card>
 
             <Tabs value={formType} onValueChange={handleTabChange} className="w-full">
