@@ -21,9 +21,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <header className="fixed top-0 left-0 w-full bg-white shadow-md z-50 header-gradient-border">
-          <div className="container mx-auto flex justify-between items-center p-4 h-20">
+          <div className="container mx-auto flex justify-between items-center p-4 h-16">
             <h1 className="font-headline text-2xl font-bold">Interview Assistant</h1>
-            <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 404.5 51.4" className="h-7">
+            <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 404.5 51.4" className="h-[1.2em]">
               <style type="text/css">{`
                 .st0{fill:#F48120;}
                 .st1{fill:#231F20;}
@@ -54,7 +54,7 @@ export default function RootLayout({
             </svg>
           </div>
         </header>
-        <main className="pt-20">
+        <main className="pt-16">
           {children}
         </main>
         <Toaster />
