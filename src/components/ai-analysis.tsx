@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { analyzeCandidatePersona } from '@/ai/flows/analyze-candidate-persona';
 import type { AnalyzeCandidatePersonaOutput, InterviewEntry } from '@/lib/types';
+import { SHORT_FORM_QUESTIONS } from '@/lib/types';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -30,7 +31,21 @@ export function AiAnalysis({ entries, jobPosition, candidateName, onAnalysisStar
   const { toast } = useToast();
 
   const handleAnalyze = async () => {
-    const filledEntries = entries.filter(entry => entry.answer.trim() !== '');
+    let filledEntries = entries.filter(entry => entry.answer.trim() !== '');
+
+    // Check if the entry is from the short form questions and reformat it
+    filledEntries = filledEntries.map(entry => {
+        const shortQuestion = SHORT_FORM_QUESTIONS.find(q => q.id === entry.id);
+        if (shortQuestion && shortQuestion.options?.includes(entry.answer)) {
+            return {
+                id: entry.id,
+                question: shortQuestion.question,
+                answer: entry.answer,
+            };
+        }
+        return entry;
+    });
+
 
     if (filledEntries.length === 0) {
       toast({
@@ -52,7 +67,6 @@ export function AiAnalysis({ entries, jobPosition, candidateName, onAnalysisStar
 
     onAnalysisStart();
     try {
-      // The observations will be handled by the parent component and passed in the `entries`
       const result = await analyzeCandidatePersona({ entries: filledEntries, jobPosition });
       onAnalysisComplete(result);
     } catch (error) {
